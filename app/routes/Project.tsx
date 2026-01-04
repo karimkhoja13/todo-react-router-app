@@ -4,9 +4,7 @@ import type { Route } from '../+types/root';
 import { NavLink } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 
-export function loader() {
-  return { name: 'React' };
-}
+
 
 interface Project {
   name: string;
@@ -16,7 +14,7 @@ interface ProjectProps {
   goToTasks: () => void;
 }
 
-export default function Project({ loaderData }: Route.ComponentProps) {
+export default function Project() {
   const {
     data: projects,
     isLoading: projectsLoading,
@@ -71,7 +69,7 @@ export default function Project({ loaderData }: Route.ComponentProps) {
         <div key={project.name}>
           <h3>{project.name}</h3>
           {/* <button onClick={() => handleClick(project.name)}>Go to {project.name} Tasks</button><br /> */}
-          <NavLink to='/tasks' onClick={() => handleClick(project.name)}>
+          <NavLink to={`/todos/${project.name}`} onClick={() => handleClick(project.name)}>
             Go to {project.name} Tasks
           </NavLink>
           <br />

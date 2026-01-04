@@ -5,27 +5,27 @@ import { useActions, useSelectedProject, useTasks } from '../store';
 import type { Route } from './+types/TaskList';
 import { NavLink } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
+import { useParams } from 'react-router';
+import { AddTask } from '~/components/AddTask';
 
 export type FilterValues = 'all' | 'pending' | 'completed';
 
-export function loader() {
-  return { name: 'React' };
-}
-
-export default function TaskList({ loaderData }: Route.ComponentProps) {
-
-  const [selectedFilter, setSelectedFilter] = useState<FilterValues>('all')
-  // const tasks = useTasks();
+export default function TaskList() {
+  const [selectedFilter, setSelectedFilter] = useState<FilterValues>('all');
   const project = useSelectedProject();
+
+  let params = useParams();
 
   const {
     data: todos,
     isLoading: todosLoading,
     error: todosError,
   } = useQuery({
-    queryKey: ['todos'],
+    queryKey: ['todos', params.projectName],
     queryFn: () =>
-      fetch('http://localhost:3000/todos').then((res) => res.json()),
+      fetch('http://localhost:3000/todos/' + params.projectName).then((res) =>
+        res.json()
+      ),
   });
   const { updateSelectedProject, removeProject } = useActions();
 
@@ -45,12 +45,15 @@ export default function TaskList({ loaderData }: Route.ComponentProps) {
 
   return (
     <div>
+      <h1>Project from useParams: {params.projectName}</h1>
       <h2>{project} Tasks</h2>
 
       <FilterGroup
         selectedFilter={selectedFilter}
         onFilter={setSelectedFilter}
       />
+      <hr />
+      <AddTask />
 
       <ul>
         {tasksFilteredByStatus.map((task) => (
