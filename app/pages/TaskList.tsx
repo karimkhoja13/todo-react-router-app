@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { type Task, TaskItem } from '../components/TaskItem';
 import { FilterGroup } from '../components/FilterGroup';
-import { useSelectedProject, useTasks } from '../store';
+import { useActions, useSelectedProject, useTasks } from '../store';
 import type { Route } from './+types/TaskList';
 import { NavLink } from 'react-router';
+import { useQuery } from '@tanstack/react-query';
 
 export type FilterValues = 'all' | 'pending' | 'completed';
 
@@ -11,18 +12,27 @@ export function loader() {
   return { name: 'React' };
 }
 
-interface TaskListProps {
-  goToProjects: () => void;
-}
-
 export default function TaskList({ loaderData }: Route.ComponentProps) {
-  // { goToProjects }: TaskListProps) {
-  const [selectedFilter, setSelectedFilter] = useState<FilterValues>('all');
 
-  const tasks = useTasks();
+  const [selectedFilter, setSelectedFilter] = useState<FilterValues>('all')
+  // const tasks = useTasks();
   const project = useSelectedProject();
 
-  const tasksFilteredByStatus = tasks.filter((task: Task): boolean => {
+  const {
+    data: todos,
+    isLoading: todosLoading,
+    error: todosError,
+  } = useQuery({
+    queryKey: ['todos'],
+    queryFn: () =>
+      fetch('http://localhost:3000/todos').then((res) => res.json()),
+  });
+  const { updateSelectedProject, removeProject } = useActions();
+
+  if (todosLoading) return <p>Loading...</p>;
+  if (todosError) return <p>Something went wrong</p>;
+
+  const tasksFilteredByStatus = todos.filter((task: Task): boolean => {
     switch (selectedFilter) {
       case 'all':
         return true;
@@ -43,8 +53,8 @@ export default function TaskList({ loaderData }: Route.ComponentProps) {
       />
 
       <ul>
-        {tasksFilteredByStatus.map((t) => (
-          <TaskItem task={t} />
+        {tasksFilteredByStatus.map((task) => (
+          <TaskItem task={task} />
         ))}
       </ul>
 
