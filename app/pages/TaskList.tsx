@@ -16,6 +16,8 @@ export default function TaskList() {
 
   let params = useParams();
 
+  const selectedProject: string = params.projectName || '';
+
   const {
     data: todos,
     isLoading: todosLoading,
@@ -23,11 +25,11 @@ export default function TaskList() {
   } = useQuery({
     queryKey: ['todos', params.projectName],
     queryFn: () =>
-      fetch('http://localhost:3000/todos/' + params.projectName).then((res) =>
+      fetch('http://localhost:3000/todos/' + selectedProject).then((res) =>
         res.json()
       ),
   });
-  const { updateSelectedProject, removeProject } = useActions();
+  // const { updateSelectedProject, removeProject } = useActions();
 
   if (todosLoading) return <p>Loading...</p>;
   if (todosError) return <p>Something went wrong</p>;
@@ -45,15 +47,17 @@ export default function TaskList() {
 
   return (
     <div>
-      <h1>Project from useParams: {params.projectName}</h1>
+      <h1>Project from useParams: {selectedProject}</h1>
       <h2>{project} Tasks</h2>
 
       <FilterGroup
         selectedFilter={selectedFilter}
         onFilter={setSelectedFilter}
       />
+      
       <hr />
-      <AddTask />
+      
+      <AddTask selectedProject={selectedProject} />
 
       <ul>
         {tasksFilteredByStatus.map((task) => (
