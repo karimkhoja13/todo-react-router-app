@@ -47,8 +47,7 @@ export default function TaskList() {
 
   return (
     <div>
-      <h1>Project from useParams: {selectedProject}</h1>
-      <h2>{project} Tasks</h2>
+      <h2>{selectedProject} Tasks</h2>
 
       <FilterGroup
         selectedFilter={selectedFilter}
