@@ -2,9 +2,7 @@ import { AddProject } from '../components/AddProject';
 import { useActions, useAllTasks, useAllProjects } from '../store';
 import type { Route } from '../+types/root';
 import { NavLink } from 'react-router';
-import { useQuery } from '@tanstack/react-query';
-
-
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 interface Project {
   name: string;
@@ -15,11 +13,12 @@ interface ProjectProps {
 }
 
 export default function Project() {
+  const queryClient = useQueryClient();
   const {
     data: projects,
     isLoading: projectsLoading,
     error: projectsError,
-  } = useQuery({
+  } = useQuery<string[]>({
     queryKey: ['projects'],
     queryFn: () =>
       fetch('http://localhost:3000/projects').then((res) => res.json()),
@@ -34,6 +33,18 @@ export default function Project() {
     queryFn: () =>
       fetch('http://localhost:3000/todos').then((res) => res.json()),
   });
+  const deleteMutation = useMutation({
+    mutationFn: (projectName: string) => {
+      return fetch(`http://localhost:3000/projects/${projectName}`, {
+        method: 'DELETE',
+      }).then((res) => res.json());
+    },
+    onSuccess: () => {
+      // Invalidate and refetch
+      queryClient.invalidateQueries({ queryKey: ['projects'] });
+      queryClient.invalidateQueries({ queryKey: ['todos']});
+    },
+  });
   const { updateSelectedProject, removeProject } = useActions();
 
   if (projectsLoading || todosLoading) return <p>Loading...</p>;
@@ -43,7 +54,7 @@ export default function Project() {
     updateSelectedProject(projectName);
   };
 
-  const projectWithStats = projects.map((project) => {
+  const projectWithStats = projects?.map((project) => {
     const stats = todos
       .filter((task) => task.project === project)
       .reduce(
@@ -69,11 +80,18 @@ export default function Project() {
         <div key={project.name}>
           <h3>{project.name}</h3>
           {/* <button onClick={() => handleClick(project.name)}>Go to {project.name} Tasks</button><br /> */}
-          <NavLink to={`/todos/${project.name}`} onClick={() => handleClick(project.name)}>
+          <NavLink
+            to={`/todos/${project.name}`}
+            onClick={() => handleClick(project.name)}
+          >
             Go to {project.name} Tasks
           </NavLink>
           <br />
-          <button onClick={() => removeProject(project.name)}>
+          <button
+            onClick={() => {
+              deleteMutation.mutate(project.name);
+            }}
+          >
             Delete Project
           </button>
           <p>
